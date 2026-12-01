@@ -221,3 +221,16 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Quick experiment outputs
+results_extension_quick/
+results_quick/
+
+# Local Python environment
+.venv/
+
+# macOS files
+.DS_Store
+
+# Python cache
+__pycache__/
