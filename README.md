@@ -33,16 +33,18 @@ We propose Drift-Aware NeuralBandit (DA-NB), which combines Page–Hinkley drift
 
 ### Non-Stationary Environment
 
-Compared with NB2-capped, DA-NB achieves:
+In the original experimental runs, compared with NB2-capped, DA-NB achieves:
 
-- A 7.5% reduction in cumulative regret.
-- Approximately 7% faster recovery after concept drift.
-- An improvement of approximately 11 percentage points in worst post-drift accuracy.
+- A 7.5% reduction in cumulative reference regret.
+- Approximately 7% shorter recovery time after concept drift.
+- An improvement of approximately 11 percentage points in mean post-drift dip accuracy.
 - Comparable stationary accuracy (76.6% versus 76.7%).
 
-The ablation study shows that EXP3 resetting alone achieves the largest reduction in cumulative regret (9.3%) and recovery time (23%).
+In the original ablation study, EXP3 resetting alone achieves the largest reduction in cumulative reference regret (9.3%) and recovery time (23%) among the evaluated non-oracle variants.
 
 Detailed experimental results are available in [summary.csv](results_extension_full/summary.csv).
+
+The results reported above correspond to the original archived experimental runs used in the paper. See Section 10 for additional reproducibility observations.
 
 ## 3. Repository Structure
 
@@ -59,7 +61,7 @@ Detailed experimental results are available in [summary.csv](results_extension_f
 
 ## 4. Environment and Installation
 
-The experiments were conducted using Python 3.10.9 with the following package versions:
+The original experimental runs reported in the paper were conducted using Python 3.10.9 with the following package versions:
 
 | Package | Version |
 |---|---|
@@ -73,6 +75,8 @@ Clone the repository:
 
     git clone https://github.com/sophia-cai689/coms4726-deeplearningfords-finalproject.git
     cd coms4726-deeplearningfords-finalproject
+    
+Alternatively, download the repository using GitHub's Code > Download ZIP option, extract the archive, and navigate to the extracted project directory.
 
 Create and activate a virtual environment using Python 3.10:
 
@@ -145,13 +149,46 @@ The full experiment takes approximately two hours on our original computing envi
 
 Results are saved in `results_extension_full/`.
 
-The implementation automatically reuses compatible cached results. To reproduce the experiments entirely from scratch, first move the existing results folder to a backup location:
+#### Using Cached Results
+
+The implementation automatically reuses compatible cached results. If the original experimental results are present and compatible, the script may finish within seconds without rerunning the experiments.
+
+#### Running from Scratch
+
+To reproduce the experiments entirely from scratch, first move the existing results folder to a backup location.
+
+Ensure that `results_extension_full_backup/` does not already exist before running:
 
     mv results_extension_full results_extension_full_backup
     python neuralbandit_extended.py
     python make_paper_figures.py
 
-Keep the backup folder to preserve the original experimental results.
+Keep the backup folder to preserve the original experimental results used in the paper.
+
+The fresh run generates new results in `results_extension_full/`. Running `make_paper_figures.py` afterward regenerates the figures using the new results and may overwrite the existing figure files.
+
+Exact numerical agreement with the archived results is not guaranteed across computing environments, even when the same random seeds and package versions are used. See Section 10 for details.
+
+#### Using Cached Results
+
+The implementation automatically reuses compatible cached results. If the original experimental results are present and compatible, the script may finish within seconds without rerunning the experiments.
+
+#### Running from Scratch
+
+To reproduce the experiments entirely from scratch, first move the existing results folder to a backup location.
+
+Ensure that `results_extension_full_backup/` does not already exist before running:
+
+    mv results_extension_full results_extension_full_backup
+    python neuralbandit_extended.py
+    python make_paper_figures.py
+
+Keep the backup folder to preserve the original experimental results used in the paper.
+
+The fresh run generates new results in `results_extension_full/`. Running `make_paper_figures.py` afterward regenerates the figures using the new results and may overwrite the existing figure files.
+
+Exact numerical agreement with the archived results is not guaranteed across computing environments, even when the same random seeds and package versions are used. See Section 10 for details.
+
 
 ## 7. Algorithms
 
@@ -194,13 +231,18 @@ DA-NB retains the trained neural network weights when concept drift is detected.
 
 The experiments report:
 
-- Final accuracy and standard deviation.
-- Cumulative regret relative to a fixed 93% reference accuracy.
+- Final accuracy: mean reward over the last 100,000 iterations in the full configuration.
+- Standard deviation of final accuracy across random seeds.
+- Cumulative reference regret relative to a fixed 93% reference accuracy, rather than an established optimal policy.
 - Non-greedy action rate.
 - Computational runtime.
-- Pre-drift accuracy and post-drift accuracy dip.
-- Recovery time and unrecovered drift events.
+- Pre-drift accuracy: mean reward over the 100,000 iterations preceding each drift.
+- Dip accuracy: minimum 10,000-iteration rolling accuracy over windows entirely within the post-drift segment.
+- Recovery time: the number of iterations from the drift to the end of the first 10,000-iteration rolling window whose accuracy is at least the pre-drift accuracy minus 0.02.
+- Unrecovered drift events, assigned 500,000 iterations in the reported capped mean for the full configuration.
 - Drift detection delay, false alarms, and missed detections.
+
+Drift metrics are averaged over six events (three random seeds and two drifts per seed) in the full configuration.
 
 The reproduction and extension figures can be viewed directly:
 
@@ -209,11 +251,40 @@ The reproduction and extension figures can be viewed directly:
 
 ## 10. Reproducibility Notes
 
+### Cached Results
+
 Each experimental run is cached using a fingerprint of the experimental configuration and source code. This allows interrupted experiments to resume without mixing incompatible results.
 
-Changing the main Python script may invalidate existing cached results. The original experimental results are included in this repository to facilitate verification.
+Changing the main Python script may invalidate existing cached results. The original experimental results used to generate the reported tables and figures are included in `results_extension_full/` to facilitate verification.
 
-Small numerical differences may occur across operating systems, hardware, and numerical library implementations. The quick test verifies functionality, while the full configuration is required to reproduce the reported experimental results.
+### Numerical Reproducibility
+
+All experiments use fixed random seeds. However, exact numerical results may vary across hardware platforms, operating systems, and numerical library builds, even with identical source code and package versions.
+
+One possible explanation is that small floating-point differences affect discrete action selection and EXP3 model selection, leading to different subsequent updates and learning trajectories in the neural committee algorithms.
+
+The reported paper results correspond to the original archived experimental runs. The quick test verifies implementation functionality, while the full configuration enables independent experimental reproduction.
+
+### Independent Reproduction
+
+An independent full rerun on a second machine reproduced the main qualitative findings. The three conventional baselines produced identical reported accuracy and regret values, while some neural committee variants exhibited numerical differences, particularly NB3 in the non-stationary setting.
+
+The following table compares DA-NB with NB2-capped across the original and independent experimental runs:
+
+| Metric | Original Run | Independent Rerun |
+|---|---:|---:|
+| Cumulative reference regret reduction | 7.5% | 12.44% |
+| Post-drift dip accuracy improvement | +10.8 pp | +9.17 pp |
+| Recovery time reduction | 7.1% | 25.55% |
+| Stationary accuracy difference | -0.1 pp | -0.09 pp |
+
+*pp denotes percentage points.*
+
+Both runs show that DA-NB reduces cumulative reference regret, improves post-drift dip accuracy, and shortens recovery time while maintaining comparable stationary accuracy.
+
+The reset-only variant achieves the lowest cumulative reference regret among the evaluated non-oracle variants in both runs, although the recovery-time ranking differs.
+
+These observations provide additional evidence supporting the main qualitative findings while highlighting the limitations of exact numerical reproducibility across computing environments.
 
 ## 11. Reference
 
