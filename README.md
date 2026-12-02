@@ -51,8 +51,6 @@ The results reported above correspond to the original archived experimental runs
 
 ## 3. Repository Structure
 
-## 3. Repository Structure
-
 | File or Directory | Description |
 |---|---|
 | `neuralbandit_extended.py` | Main implementation, reproduction, DA-NB, and ablation experiments |
@@ -259,7 +257,7 @@ An independent full rerun on a second machine reproduced the main qualitative fi
 
 The following table compares DA-NB with NB2-capped across the original and independent experimental runs:
 
-| Metric | Original Run | Independent Rerun |
+| Metric (DA-NB vs. NB2-capped) | Original Runs | Independent Rerun |
 |---|---:|---:|
 | Cumulative reference regret reduction | 7.5% | 12.44% |
 | Post-drift dip accuracy improvement | +10.8 pp | +9.17 pp |
