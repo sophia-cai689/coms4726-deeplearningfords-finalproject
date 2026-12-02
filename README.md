@@ -42,9 +42,14 @@ In the original experimental runs, compared with NB2-capped, DA-NB achieves:
 
 In the original ablation study, EXP3 resetting alone achieves the largest reduction in cumulative reference regret (9.3%) and recovery time (23%) among the evaluated non-oracle variants.
 
-Detailed experimental results are available in [summary.csv](results_extension_full/summary.csv).
+Detailed experimental results are available in:
+
+- [Original experimental results](results_extension_full/summary.csv)
+- [Independent full rerun results](results_rerun_full/summary.csv)
 
 The results reported above correspond to the original archived experimental runs used in the paper. See Section 10 for additional reproducibility observations.
+
+## 3. Repository Structure
 
 ## 3. Repository Structure
 
@@ -52,11 +57,13 @@ The results reported above correspond to the original archived experimental runs
 |---|---|
 | `neuralbandit_extended.py` | Main implementation, reproduction, DA-NB, and ablation experiments |
 | `make_paper_figures.py` | Generates the figures used in the paper |
-| `results_extension_full/` | Saved per-run experimental results and summary statistics |
+| `results_extension_full/` | Original experimental results and summary statistics used in the paper |
+| `results_rerun_full/` | Independent full experimental rerun on a second machine |
 | `fig_reproduction.pdf` | Reproduction results |
 | `fig_extension.pdf` | DA-NB experimental results |
 | `COMS4726_Deep_Learning_for_DS_Final_Project.pdf` | Research paper |
 | `requirements.txt` | Python dependencies |
+| `.gitignore` | Git exclusion rules |
 | `LICENSE` | MIT License |
 
 ## 4. Environment and Installation
@@ -97,22 +104,22 @@ No manual dataset download is required. An internet connection is needed for the
 
 ## 6. Reproducing the Results
 
+All commands below should be executed from the repository root after installing the required dependencies.
+
 ### Option A: Generate Paper Figures from Saved Results
 
-The repository includes the saved experimental runs in `results_extension_full/`, allowing the paper figures to be regenerated without rerunning the full experiments.
+The repository includes the original saved experimental runs in `results_extension_full/`, allowing the paper figures to be regenerated without rerunning the full experiments.
 
-From the repository root, run:
+Run:
 
     python make_paper_figures.py
 
-The paper figures are:
+The following figures are generated in the repository root:
 
 - `fig_reproduction.pdf`
 - `fig_extension.pdf`
 
-The experimental summary is available at:
-
-    results_extension_full/summary.csv
+The original experimental summary is available in [summary.csv](results_extension_full/summary.csv).
 
 ### Option B: Quick Test
 
@@ -129,7 +136,7 @@ The quick configuration uses:
 
 Results are saved in `results_extension_quick/`.
 
-This configuration is intended for testing and does not reproduce the numerical results reported in the paper.
+This configuration is intended for functionality testing and does not reproduce the numerical results reported in the paper.
 
 ### Option C: Full Experiments
 
@@ -165,30 +172,11 @@ Ensure that `results_extension_full_backup/` does not already exist before runni
 
 Keep the backup folder to preserve the original experimental results used in the paper.
 
-The fresh run generates new results in `results_extension_full/`. Running `make_paper_figures.py` afterward regenerates the figures using the new results and may overwrite the existing figure files.
+The fresh run generates new results in `results_extension_full/`. Running `make_paper_figures.py` afterward regenerates the figures in the repository root using the new results and may overwrite the existing figure files.
 
-Exact numerical agreement with the archived results is not guaranteed across computing environments, even when the same random seeds and package versions are used. See Section 10 for details.
+Exact numerical agreement with the archived results is not guaranteed across computing environments, even when the same random seeds and package versions are used.
 
-#### Using Cached Results
-
-The implementation automatically reuses compatible cached results. If the original experimental results are present and compatible, the script may finish within seconds without rerunning the experiments.
-
-#### Running from Scratch
-
-To reproduce the experiments entirely from scratch, first move the existing results folder to a backup location.
-
-Ensure that `results_extension_full_backup/` does not already exist before running:
-
-    mv results_extension_full results_extension_full_backup
-    python neuralbandit_extended.py
-    python make_paper_figures.py
-
-Keep the backup folder to preserve the original experimental results used in the paper.
-
-The fresh run generates new results in `results_extension_full/`. Running `make_paper_figures.py` afterward regenerates the figures using the new results and may overwrite the existing figure files.
-
-Exact numerical agreement with the archived results is not guaranteed across computing environments, even when the same random seeds and package versions are used. See Section 10 for details.
-
+An independent full rerun is separately archived in `results_rerun_full/`. See Section 10 for additional reproducibility observations.
 
 ## 7. Algorithms
 
@@ -239,10 +227,10 @@ The experiments report:
 - Pre-drift accuracy: mean reward over the 100,000 iterations preceding each drift.
 - Dip accuracy: minimum 10,000-iteration rolling accuracy over windows entirely within the post-drift segment.
 - Recovery time: the number of iterations from the drift to the end of the first 10,000-iteration rolling window whose accuracy is at least the pre-drift accuracy minus 0.02.
-- Unrecovered drift events, assigned 500,000 iterations in the reported capped mean for the full configuration.
+- Number of unrecovered drift events. For the capped mean recovery time, events without recovery are assigned 500,000 iterations in the full configuration.
 - Drift detection delay, false alarms, and missed detections.
 
-Drift metrics are averaged over six events (three random seeds and two drifts per seed) in the full configuration.
+Pre-drift accuracy, dip accuracy, and capped recovery time are averaged over six drift events (three random seeds and two drifts per seed) in the full configuration.
 
 The reproduction and extension figures can be viewed directly:
 
@@ -285,6 +273,20 @@ Both runs show that DA-NB reduces cumulative reference regret, improves post-dri
 The reset-only variant achieves the lowest cumulative reference regret among the evaluated non-oracle variants in both runs, although the recovery-time ranking differs.
 
 These observations provide additional evidence supporting the main qualitative findings while highlighting the limitations of exact numerical reproducibility across computing environments.
+
+### Archived Experimental Results
+
+Both sets of experimental results are preserved separately in the repository:
+
+- [`results_extension_full/`](results_extension_full/): Original experimental runs used to generate the tables and figures reported in the paper.
+- [`results_rerun_full/`](results_rerun_full/): Independent full experimental rerun on a second machine.
+
+The corresponding summary files are:
+
+- [Original experimental summary](results_extension_full/summary.csv)
+- [Independent rerun summary](results_rerun_full/summary.csv)
+
+The original results remain the reference for the reported paper values and figures. The independent rerun is provided as additional reproducibility evidence.
 
 ## 11. Reference
 
